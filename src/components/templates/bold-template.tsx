@@ -2,35 +2,20 @@
 
 import type { ResumeData } from "@/types/resume";
 import { Mail, Phone, MapPin, Link2, Code, Globe, ExternalLink } from "lucide-react";
+import { lightenColor, darkenColor, normalizeHex } from "@/lib/color-utils";
 
 interface TemplateProps {
   data: ResumeData;
   accentColor?: string;
 }
 
-function hexToRgb(hex: string) {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return { r, g, b };
-}
-
-function lightenColor(hex: string, amt: number) {
-  const { r, g, b } = hexToRgb(hex);
-  return `rgb(${Math.round(r + (255 - r) * amt)}, ${Math.round(g + (255 - g) * amt)}, ${Math.round(b + (255 - b) * amt)})`;
-}
-
-function darkenColor(hex: string, amt: number) {
-  const { r, g, b } = hexToRgb(hex);
-  return `rgb(${Math.round(r * (1 - amt))}, ${Math.round(g * (1 - amt))}, ${Math.round(b * (1 - amt))})`;
-}
-
-export function BoldTemplate({ data, accentColor = "#7c3aed" }: TemplateProps) {
+export function BoldTemplate({ data, accentColor: rawAccentColor = "#7c3aed" }: TemplateProps) {
+  const accentColor = normalizeHex(rawAccentColor);
   const p = data.personalInfo;
 
   return (
     <div id="resume-content" className="bg-white text-gray-900 w-full max-w-[210mm] mx-auto shadow-2xl" style={{ fontFamily: "'Inter', sans-serif" }}>
-      <div className="flex">
+      <div className="flex min-h-full">
         {/* DARK LEFT SIDEBAR */}
         <div className="w-[30%] shrink-0 bg-gray-900 text-white p-6 flex flex-col">
           {/* Photo / Initials circle */}

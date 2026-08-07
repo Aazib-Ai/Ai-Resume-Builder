@@ -2,34 +2,15 @@
 
 import type { ResumeData } from "@/types/resume";
 import { Mail, Phone, MapPin, Link2, Code, Globe, ExternalLink } from "lucide-react";
+import { lightenColor, getContrastColor, normalizeHex } from "@/lib/color-utils";
 
 interface TemplateProps {
   data: ResumeData;
   accentColor?: string;
 }
 
-function hexToRgb(hex: string) {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return { r, g, b };
-}
-
-function getContrastColor(hex: string) {
-  const { r, g, b } = hexToRgb(hex);
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return luminance > 0.5 ? "#1a1a1a" : "#ffffff";
-}
-
-function lightenColor(hex: string, amount: number) {
-  const { r, g, b } = hexToRgb(hex);
-  const lr = Math.min(255, r + (255 - r) * amount);
-  const lg = Math.min(255, g + (255 - g) * amount);
-  const lb = Math.min(255, b + (255 - b) * amount);
-  return `rgb(${Math.round(lr)}, ${Math.round(lg)}, ${Math.round(lb)})`;
-}
-
-export function ExecutiveTemplate({ data, accentColor = "#7c3aed" }: TemplateProps) {
+export function ExecutiveTemplate({ data, accentColor: rawAccentColor = "#7c3aed" }: TemplateProps) {
+  const accentColor = normalizeHex(rawAccentColor);
   const p = data.personalInfo;
   const textColor = getContrastColor(accentColor);
   const lightAccent = lightenColor(accentColor, 0.92);
@@ -40,7 +21,7 @@ export function ExecutiveTemplate({ data, accentColor = "#7c3aed" }: TemplatePro
       className="bg-white text-gray-900 w-full max-w-[210mm] mx-auto shadow-2xl"
       style={{ fontFamily: "'Inter', sans-serif" }}
     >
-      <div className="flex">
+      <div className="flex min-h-full">
         {/* LEFT SIDEBAR */}
         <div
           className="w-[35%] shrink-0 p-7 flex flex-col"

@@ -99,31 +99,31 @@ export default function Home() {
           </div>
 
           {/* Heading */}
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] mb-6 animate-fade-in stagger-2">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.15] sm:leading-[1.1] mb-6 animate-fade-in stagger-2">
             Build a Resume That
-            <br />
+            <br className="hidden sm:inline" />{" "}
             <span className="gradient-text">Lands You the Job</span>
           </h1>
 
           {/* Sub */}
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed animate-fade-in stagger-3">
+          <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto mb-8 sm:mb-10 leading-relaxed animate-fade-in stagger-3 px-2 sm:px-0">
             Fill in your profile, let AI enhance every detail, tailor to any job description, and download a polished PDF — all in one seamless workflow.
           </p>
 
           {/* CTAs */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-14 animate-fade-in stagger-4">
-            <Link href="/builder">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-10 sm:mb-14 animate-fade-in stagger-4 w-full sm:w-auto px-4 sm:px-0">
+            <Link href="/builder" className="w-full sm:w-auto">
               <Button
                 size="lg"
-                className="text-base px-8 h-12 gradient-primary text-white hover:opacity-90 transition-opacity shadow-lg shadow-violet-500/20 hover:shadow-violet-500/30 gap-2"
+                className="w-full sm:w-auto text-base px-8 h-12 gradient-primary text-white hover:opacity-90 transition-opacity shadow-lg shadow-violet-500/20 hover:shadow-violet-500/30 gap-2"
               >
                 <Sparkles className="w-4 h-4" />
                 Start Building — Free
                 <ArrowRight className="w-4 h-4" />
               </Button>
             </Link>
-            <Link href="#features">
-              <Button variant="outline" size="lg" className="text-base px-8 h-12 gap-2">
+            <Link href="#features" className="w-full sm:w-auto">
+              <Button variant="outline" size="lg" className="w-full sm:w-auto text-base px-8 h-12 gap-2">
                 See Features
               </Button>
             </Link>

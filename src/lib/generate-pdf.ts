@@ -138,16 +138,22 @@ export async function generateResumePDF(opts: PDFOptions = {}) {
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    @page {
+      size: A4 portrait;
+      margin: 10mm 8mm;
+    }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background: white;
       width: 794px;
+      margin: 0 auto;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
     .resume-section { page-break-inside: auto; break-inside: auto; }
-    .resume-entry { page-break-inside: avoid; break-inside: avoid; }
-    .resume-header { page-break-inside: avoid; break-inside: avoid; }
+    .resume-entry, p, li { page-break-inside: avoid !important; break-inside: avoid !important; }
+    .resume-header { page-break-inside: avoid !important; break-inside: avoid !important; page-break-after: avoid !important; break-after: avoid !important; }
+    h1, h2, h3 { page-break-after: avoid !important; break-after: avoid !important; page-break-inside: avoid !important; break-inside: avoid !important; }
   </style>
 </head>
 <body></body>
@@ -165,7 +171,7 @@ export async function generateResumePDF(opts: PDFOptions = {}) {
 
     const worker = html2pdf()
       .set({
-        margin: [8, 6, 8, 6],
+        margin: [10, 8, 10, 8],
         filename,
         image: { type: "jpeg", quality: 0.98 },
         html2canvas: {
@@ -183,8 +189,8 @@ export async function generateResumePDF(opts: PDFOptions = {}) {
           orientation: "portrait",
         },
         pagebreak: {
-          mode: ["avoid-all", "css", "legacy"],
-          avoid: [".resume-entry", ".resume-header"],
+          mode: ["css", "legacy"],
+          avoid: ["p", "li", ".resume-entry", ".resume-header", "h1", "h2", "h3"],
         },
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } as any)
@@ -270,6 +276,8 @@ const VISUAL_PROPS = [
   "list-style-type", "list-style-position",
   // Box
   "box-sizing", "vertical-align",
+  // Page breaks
+  "break-inside", "page-break-inside", "break-before", "page-break-before", "break-after", "page-break-after",
   // Grid (for two-column templates)
   "grid-template-columns", "grid-template-rows", "grid-column", "grid-row",
 ];

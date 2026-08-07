@@ -2,13 +2,15 @@
 
 import type { ResumeData } from "@/types/resume";
 import { ExternalLink } from "lucide-react";
+import { normalizeHex } from "@/lib/color-utils";
 
 interface TemplateProps {
   data: ResumeData;
   accentColor?: string;
 }
 
-export function ClassicTemplate({ data, accentColor = "#7c3aed" }: TemplateProps) {
+export function ClassicTemplate({ data, accentColor: rawAccentColor = "#7c3aed" }: TemplateProps) {
+  const accentColor = normalizeHex(rawAccentColor);
   const p = data.personalInfo;
 
   return (

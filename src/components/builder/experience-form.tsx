@@ -119,7 +119,7 @@ export function ExperienceForm() {
                 </Button>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label className="text-xs text-muted-foreground">Company</Label>
                   <Input placeholder="Google" value={exp.company} onChange={(e) => updateExperience(exp.id, "company", e.target.value)} className="h-9 text-sm bg-background" />
@@ -132,12 +132,12 @@ export function ExperienceForm() {
                   <Label className="text-xs text-muted-foreground">Location</Label>
                   <Input placeholder="Mountain View, CA" value={exp.location} onChange={(e) => updateExperience(exp.id, "location", e.target.value)} className="h-9 text-sm bg-background" />
                 </div>
-                <div className="flex gap-2">
-                  <div className="space-y-1.5 flex-1">
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="space-y-1.5">
                     <Label className="text-xs text-muted-foreground">Start</Label>
                     <Input placeholder="Jan 2023" value={exp.startDate} onChange={(e) => updateExperience(exp.id, "startDate", e.target.value)} className="h-9 text-sm bg-background" />
                   </div>
-                  <div className="space-y-1.5 flex-1">
+                  <div className="space-y-1.5">
                     <Label className="text-xs text-muted-foreground">End</Label>
                     <Input placeholder={exp.current ? "Present" : "Dec 2024"} value={exp.current ? "Present" : exp.endDate} disabled={exp.current} onChange={(e) => updateExperience(exp.id, "endDate", e.target.value)} className="h-9 text-sm bg-background" />
                   </div>

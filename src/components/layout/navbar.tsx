@@ -68,22 +68,30 @@ export function Navbar() {
       </div>
 
       {mobileOpen && (
-        <div className="md:hidden border-t border-border/40 bg-card/95 backdrop-blur-xl">
-          <nav className="px-4 py-2 space-y-0.5">
+        <div className="md:hidden border-t border-border/40 bg-card/95 backdrop-blur-xl animate-fade-in">
+          <nav className="px-4 py-3 space-y-1">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className={`block px-3 py-2 rounded-lg text-sm font-medium ${
+                className={`block px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                   pathname === link.href
-                    ? "bg-primary/8 text-primary"
+                    ? "bg-primary/10 text-primary font-semibold"
                     : "text-muted-foreground hover:text-foreground hover:bg-accent/60"
                 }`}
               >
                 {link.label}
               </Link>
             ))}
+            <div className="pt-2 border-t border-border/40">
+              <Link href="/builder" onClick={() => setMobileOpen(false)}>
+                <Button size="sm" className="w-full gradient-primary text-white hover:opacity-90 gap-2 shadow-sm h-10 text-xs font-semibold">
+                  <Sparkles className="w-4 h-4" />
+                  Build Resume Now
+                </Button>
+              </Link>
+            </div>
           </nav>
         </div>
       )}

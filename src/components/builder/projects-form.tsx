@@ -64,7 +64,7 @@ export function ProjectsForm() {
                   <Trash2 className="w-3.5 h-3.5" />
                 </Button>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label className="text-xs text-muted-foreground">Project Name</Label>
                   <Input placeholder="E-Commerce Platform" value={proj.name} onChange={(e) => updateProject(proj.id, "name", e.target.value)} className="h-9 text-sm bg-background" />

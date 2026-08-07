@@ -9,6 +9,7 @@ import { MinimalTemplate } from "@/components/templates/minimal-template";
 import { ExecutiveTemplate } from "@/components/templates/executive-template";
 import { BoldTemplate } from "@/components/templates/bold-template";
 import { CreativeTemplate } from "@/components/templates/creative-template";
+import { ResumePageContainer } from "@/components/templates/resume-page-container";
 import { JobMatcher } from "@/components/ai-panel/job-matcher";
 import { ATSScorer } from "@/components/ai-panel/ats-scorer";
 import { CoverLetterGenerator } from "@/components/ai-panel/cover-letter-generator";
@@ -90,20 +91,20 @@ export default function PreviewPage() {
   return (
     <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
         <div className="flex items-center gap-3">
           <Link href="/builder">
-            <Button variant="outline" size="sm" className="gap-2">
+            <Button variant="outline" size="sm" className="gap-2 h-9 text-xs">
               <ArrowLeft className="w-4 h-4" /> Back to Builder
             </Button>
           </Link>
-          <Separator orientation="vertical" className="h-6" />
-          <h1 className="text-xl font-bold">Resume Preview</h1>
+          <Separator orientation="vertical" className="h-6 hidden sm:block" />
+          <h1 className="text-lg sm:text-xl font-bold hidden sm:block">Resume Preview</h1>
         </div>
         <Button
           onClick={handleDownloadPDF}
           disabled={pdfGenerating}
-          className="bg-gradient-to-r from-[hsl(270,55%,55%)] to-[hsl(200,60%,48%)] text-white hover:opacity-90 shadow-lg gap-2"
+          className="w-full sm:w-auto bg-gradient-to-r from-[hsl(270,55%,55%)] to-[hsl(200,60%,48%)] text-white hover:opacity-90 shadow-lg gap-2 h-10 sm:h-9 text-sm"
         >
           {pdfGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
           {pdfGenerating ? "Generating..." : "Download PDF"}
@@ -112,9 +113,9 @@ export default function PreviewPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6">
         {/* Left: Resume Preview */}
-        <div>
+        <div className="overflow-hidden">
           {/* Template Switcher + Color Picker */}
-          <div className="flex items-center gap-2 mb-4 flex-wrap">
+          <div className="flex items-center gap-2 mb-4 overflow-x-auto no-scrollbar py-1 max-w-full">
             {templates.map((t) => {
               const Icon = t.icon;
               return (
@@ -123,22 +124,26 @@ export default function PreviewPage() {
                   variant={selectedTemplate === t.id ? "default" : "outline"}
                   size="sm"
                   onClick={() => setSelectedTemplate(t.id)}
-                  className={`gap-2 ${selectedTemplate === t.id ? "bg-primary text-primary-foreground" : ""}`}
+                  className={`gap-1.5 whitespace-nowrap text-xs h-8 ${selectedTemplate === t.id ? "bg-primary text-primary-foreground font-semibold" : ""}`}
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className="w-3.5 h-3.5" />
                   {t.label}
                 </Button>
               );
             })}
 
-            <div className="ml-2">
+            <div className="ml-2 shrink-0">
               <ColorPicker value={accentColor} onChange={setAccentColor} />
             </div>
           </div>
 
           {/* Resume */}
-          <div ref={printRef} className="overflow-auto rounded-xl border border-border/30 bg-gray-100 p-4 sm:p-8">
-            {renderTemplate()}
+          <div ref={printRef} className="overflow-x-auto overflow-y-auto rounded-xl border border-border/30 bg-muted/20 p-2 sm:p-6 flex justify-center items-start">
+            <div className="w-full max-w-[210mm] origin-top scale-[0.44] xs:scale-[0.55] sm:scale-[0.75] md:scale-[0.9] lg:scale-100 transition-transform">
+              <ResumePageContainer>
+                {renderTemplate()}
+              </ResumePageContainer>
+            </div>
           </div>
         </div>
 

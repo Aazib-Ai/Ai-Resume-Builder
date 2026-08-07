@@ -350,11 +350,76 @@ input:focus, textarea:focus, select:focus {
   box-shadow: 0 0 0 3px hsl(238 75% 36% / 0.08) !important;
 }
 
+/* ===== RESUME VISUAL PAGE SEGREGATION ===== */
+
+.resume-page-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.resume-page-sheet {
+  background: white;
+  width: 100%;
+  max-width: 210mm;
+  min-height: 297mm;
+  position: relative;
+  box-shadow:
+    0 1px 3px hsl(0 0% 0% / 0.08),
+    0 10px 30px hsl(0 0% 0% / 0.08),
+    0 20px 60px hsl(0 0% 0% / 0.05);
+  border-radius: 4px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.page-break-indicator {
+  position: relative;
+  width: 100%;
+  max-width: 210mm;
+  margin: 16px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.page-break-indicator::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 2px dashed hsl(238 75% 65% / 0.4);
+}
+
+.page-break-badge {
+  position: relative;
+  background: hsl(238 75% 97%);
+  color: hsl(238 75% 36%);
+  border: 1px solid hsl(238 75% 85%);
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 8px hsl(238 75% 36% / 0.1);
+}
+
+.dark .page-break-badge {
+  background: hsl(238 65% 15%);
+  color: hsl(238 65% 80%);
+  border-color: hsl(238 65% 30%);
+}
+
 /* ===== PRINT / PDF STYLES ===== */
 
 @media print {
   @page {
-    size: A4;
+    size: A4 portrait;
     margin: 10mm 8mm;
   }
 
@@ -370,6 +435,10 @@ input:focus, textarea:focus, select:focus {
     padding: 0 !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  .page-break-indicator {
+    display: none !important;
   }
 
   /* Resume content container — remove shadows, max-widths, fixed heights */
@@ -398,24 +467,26 @@ input:focus, textarea:focus, select:focus {
     break-inside: auto;
   }
 
-  /* Keep individual entries (a job, a degree, a project) together */
-  .resume-entry {
-    page-break-inside: avoid;
-    break-inside: avoid;
+  /* Keep individual entries, paragraphs, and list items from being cut */
+  .resume-entry, p, li {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
 
   /* Headings should never be orphaned at the bottom of a page */
-  h2, h3 {
-    page-break-after: avoid;
-    break-after: avoid;
+  h1, h2, h3 {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
 
   /* Keep header on first page */
   .resume-header {
-    page-break-after: avoid;
-    break-after: avoid;
-    page-break-inside: avoid;
-    break-inside: avoid;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
 
   /* Allow natural page breaks between sections */

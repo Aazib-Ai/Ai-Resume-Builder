@@ -2,25 +2,15 @@
 
 import type { ResumeData } from "@/types/resume";
 import { ExternalLink } from "lucide-react";
+import { lightenColor, normalizeHex } from "@/lib/color-utils";
 
 interface TemplateProps {
   data: ResumeData;
   accentColor?: string;
 }
 
-function hexToRgb(hex: string) {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return { r, g, b };
-}
-
-function lightenColor(hex: string, amt: number) {
-  const { r, g, b } = hexToRgb(hex);
-  return `rgb(${Math.round(r + (255 - r) * amt)}, ${Math.round(g + (255 - g) * amt)}, ${Math.round(b + (255 - b) * amt)})`;
-}
-
-export function MinimalTemplate({ data, accentColor = "#7c3aed" }: TemplateProps) {
+export function MinimalTemplate({ data, accentColor: rawAccentColor = "#7c3aed" }: TemplateProps) {
+  const accentColor = normalizeHex(rawAccentColor);
   const p = data.personalInfo;
 
   return (

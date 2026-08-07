@@ -14,6 +14,7 @@ import { MinimalTemplate } from "@/components/templates/minimal-template";
 import { ExecutiveTemplate } from "@/components/templates/executive-template";
 import { BoldTemplate } from "@/components/templates/bold-template";
 import { CreativeTemplate } from "@/components/templates/creative-template";
+import { ResumePageContainer } from "@/components/templates/resume-page-container";
 import { ATSScorer } from "@/components/ai-panel/ats-scorer";
 import { JobMatcher } from "@/components/ai-panel/job-matcher";
 import { CoverLetterGenerator } from "@/components/ai-panel/cover-letter-generator";
@@ -93,6 +94,7 @@ export default function BuilderPage() {
   const [quickGenerating, setQuickGenerating] = useState(false);
   const [quickError, setQuickError] = useState<string | null>(null);
   const [pdfGenerating, setPdfGenerating] = useState(false);
+  const [mobileMode, setMobileMode] = useState<"editor" | "preview">("editor");
   const router = useRouter();
 
   const handleQuickGenerate = useCallback(async () => {
@@ -204,21 +206,24 @@ export default function BuilderPage() {
         <Separator orientation="vertical" className="h-5" />
 
         {/* Tabs */}
-        <nav className="flex items-center gap-0.5">
+        <nav className="flex items-center gap-0.5 overflow-x-auto no-scrollbar scroll-smooth shrink-0 py-1 max-w-[45vw] xs:max-w-[55vw] sm:max-w-none">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             return (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  if (mobileMode === "preview") setMobileMode("editor");
+                }}
+                className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
                   activeTab === tab.id
-                    ? "bg-primary/8 text-primary"
+                    ? "bg-primary/10 text-primary font-semibold"
                     : "text-muted-foreground hover:text-foreground hover:bg-accent/50"
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{tab.label}</span>
+                <span className="text-[11px] sm:text-xs">{tab.label}</span>
               </button>
             );
           })}
@@ -227,8 +232,8 @@ export default function BuilderPage() {
         <div className="flex-1" />
 
         {/* Completion + Actions */}
-        <div className="flex items-center gap-3">
-          <div className="relative">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="relative scale-90 sm:scale-100">
             <CompletionRing percent={completion} />
           </div>
 
@@ -237,28 +242,57 @@ export default function BuilderPage() {
             size="sm"
             onClick={handleDownloadPDF}
             disabled={pdfGenerating}
-            className="h-8 text-xs gap-1.5 hidden sm:flex"
+            className="h-8 text-xs gap-1.5 flex px-2.5 sm:px-3"
+            title="Download PDF"
           >
             {pdfGenerating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
-            {pdfGenerating ? "..." : "PDF"}
+            <span className="hidden xs:inline">{pdfGenerating ? "..." : "PDF"}</span>
           </Button>
 
           <Button
             size="sm"
             onClick={handleGenerate}
             disabled={generating}
-            className="h-8 text-xs gap-1.5 gradient-primary text-white hover:opacity-90 shadow-sm"
+            className="h-8 text-xs gap-1.5 gradient-primary text-white hover:opacity-90 shadow-sm px-2.5 sm:px-3"
           >
             {generating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-            {generating ? "Generating..." : "Generate & Preview"}
+            <span className="hidden xs:inline">{generating ? "Generating..." : "Generate"}</span>
           </Button>
         </div>
       </header>
 
+      {/* Mobile View Mode Switcher Bar (< lg screens) */}
+      <div className="lg:hidden flex items-center justify-between px-3 py-1.5 border-b border-border/30 bg-muted/40 shrink-0">
+        <div className="flex items-center gap-1 bg-background p-1 rounded-lg border border-border/60 w-full shadow-2xs">
+          <button
+            onClick={() => setMobileMode("editor")}
+            className={`flex-1 py-1.5 px-3 rounded-md text-xs font-medium transition-all flex items-center justify-center gap-1.5 ${
+              mobileMode === "editor"
+                ? "bg-primary text-primary-foreground shadow-xs font-semibold"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <FileText className="w-3.5 h-3.5" />
+            Form Editor
+          </button>
+          <button
+            onClick={() => setMobileMode("preview")}
+            className={`flex-1 py-1.5 px-3 rounded-md text-xs font-medium transition-all flex items-center justify-center gap-1.5 ${
+              mobileMode === "preview"
+                ? "bg-primary text-primary-foreground shadow-xs font-semibold"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Eye className="w-3.5 h-3.5" />
+            Live Preview
+          </button>
+        </div>
+      </div>
+
       {/* Main Split */}
       <div className="flex-1 flex overflow-hidden">
         {/* LEFT: Form Panel */}
-        <div className={`${previewCollapsed ? 'flex-1' : 'w-full lg:w-[480px] xl:w-[520px]'} border-r border-border/40 flex flex-col shrink-0 panel-transition`}>
+        <div className={`${mobileMode === "editor" ? "flex" : "hidden"} ${previewCollapsed ? 'lg:flex-1' : 'w-full lg:w-[480px] xl:w-[520px]'} lg:flex border-r border-border/40 flex-col shrink-0 panel-transition h-full overflow-hidden`}>
           {/* Section Title */}
           <div className="px-5 py-3 border-b border-border/30 bg-muted/30 flex items-center justify-between shrink-0">
             <div>
@@ -267,7 +301,8 @@ export default function BuilderPage() {
             </div>
             <button
               onClick={() => setPreviewCollapsed(!previewCollapsed)}
-              className="lg:hidden p-1.5 rounded-lg hover:bg-accent text-muted-foreground"
+              className="hidden lg:block p-1.5 rounded-lg hover:bg-accent text-muted-foreground"
+              title="Toggle preview column width"
             >
               {previewCollapsed ? <PanelLeftClose className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -421,12 +456,12 @@ export default function BuilderPage() {
         </div>
 
         {/* RIGHT: Live Preview */}
-        <div className={`${previewCollapsed ? 'hidden' : 'hidden lg:flex'} flex-1 flex flex-col bg-muted/30`}>
+        <div className={`${mobileMode === "preview" ? "flex" : "hidden"} ${previewCollapsed ? 'lg:hidden' : 'lg:flex'} flex-1 flex-col bg-muted/30 w-full overflow-hidden`}>
           {/* Preview Header */}
-          <div className="px-4 py-2.5 border-b border-border/30 flex items-center justify-between shrink-0 bg-background/60">
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-medium text-muted-foreground">Template:</span>
-              <div className="flex items-center gap-1 bg-muted/60 rounded-lg p-0.5 overflow-x-auto max-w-[500px]">
+          <div className="px-3 py-2 border-b border-border/30 flex items-center justify-between shrink-0 bg-background/80 flex-wrap gap-2">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 max-w-full">
+              <span className="text-xs font-medium text-muted-foreground shrink-0 hidden sm:inline">Template:</span>
+              <div className="flex items-center gap-1 bg-muted/60 rounded-lg p-0.5 overflow-x-auto no-scrollbar max-w-full">
                 {templates.map((t) => {
                   const Icon = t.icon;
                   return (
@@ -435,7 +470,7 @@ export default function BuilderPage() {
                       onClick={() => setSelectedTemplate(t.id)}
                       className={`flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-medium transition-all whitespace-nowrap ${
                         selectedTemplate === t.id
-                          ? "bg-background text-foreground shadow-sm"
+                          ? "bg-background text-foreground shadow-sm font-semibold"
                           : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
@@ -446,10 +481,12 @@ export default function BuilderPage() {
                 })}
               </div>
 
-              <ColorPicker value={accentColor} onChange={setAccentColor} />
+              <div className="shrink-0">
+                <ColorPicker value={accentColor} onChange={setAccentColor} />
+              </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0 ml-auto sm:ml-0">
               <Button
                 variant="outline"
                 size="sm"
@@ -462,7 +499,7 @@ export default function BuilderPage() {
               </Button>
               <button
                 onClick={() => setPreviewCollapsed(true)}
-                className="p-1.5 rounded-lg hover:bg-accent text-muted-foreground"
+                className="hidden lg:block p-1.5 rounded-lg hover:bg-accent text-muted-foreground"
                 title="Collapse preview"
               >
                 <PanelLeftClose className="w-4 h-4" />
@@ -471,9 +508,11 @@ export default function BuilderPage() {
           </div>
 
           {/* Resume */}
-          <div className="flex-1 overflow-auto p-6 flex justify-center">
-            <div className="resume-paper w-full max-w-[210mm] h-fit transform origin-top scale-[0.72] xl:scale-[0.8]">
-              {renderTemplate()}
+          <div className="flex-1 overflow-x-auto overflow-y-auto p-2 sm:p-6 flex justify-center items-start">
+            <div className="w-full max-w-[210mm] origin-top scale-[0.42] xs:scale-[0.52] sm:scale-[0.72] xl:scale-[0.8] transition-transform">
+              <ResumePageContainer>
+                {renderTemplate()}
+              </ResumePageContainer>
             </div>
           </div>
         </div>

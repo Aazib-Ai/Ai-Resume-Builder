@@ -70,8 +70,8 @@ export function EducationForm() {
                   <Trash2 className="w-3.5 h-3.5" />
                 </Button>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5 col-span-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1.5 col-span-1 sm:col-span-2">
                   <Label className="text-xs text-muted-foreground">Institution</Label>
                   <Input placeholder="Harvard University" value={edu.institution} onChange={(e) => updateEducation(edu.id, "institution", e.target.value)} className="h-9 text-sm bg-background" />
                 </div>
@@ -91,7 +91,7 @@ export function EducationForm() {
                   <Label className="text-xs text-muted-foreground">End Date</Label>
                   <Input placeholder="Jun 2024" value={edu.endDate} onChange={(e) => updateEducation(edu.id, "endDate", e.target.value)} className="h-9 text-sm bg-background" />
                 </div>
-                <div className="space-y-1.5 col-span-2">
+                <div className="space-y-1.5 col-span-1 sm:col-span-2">
                   <Label className="text-xs text-muted-foreground">GPA (optional)</Label>
                   <Input placeholder="3.8 / 4.0" value={edu.gpa} onChange={(e) => updateEducation(edu.id, "gpa", e.target.value)} className="h-9 text-sm bg-background" />
                 </div>
