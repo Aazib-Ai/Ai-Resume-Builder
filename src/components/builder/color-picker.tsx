@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { Palette, Check, Pipette } from "lucide-react";
 import { normalizeHex } from "@/lib/color-utils";
 
@@ -28,18 +28,61 @@ export function ColorPicker({ value, onChange }: ColorPickerProps) {
   const [open, setOpen] = useState(false);
   const safeValue = normalizeHex(value);
   const [customHex, setCustomHex] = useState(safeValue);
-  const ref = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const nativeColorInputRef = useRef<HTMLInputElement>(null);
+
+  const [popoverPos, setPopoverPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
+
+  const updatePosition = useCallback(() => {
+    if (triggerRef.current) {
+      const rect = triggerRef.current.getBoundingClientRect();
+      const popoverWidth = 240;
+      // Position dropdown below trigger, aligning right edge if close to screen edge
+      let left = rect.left;
+      if (left + popoverWidth > window.innerWidth - 16) {
+        left = Math.max(16, window.innerWidth - popoverWidth - 16);
+      }
+      setPopoverPos({
+        top: rect.bottom + 8,
+        left,
+      });
+    }
+  }, []);
+
+  const handleToggle = () => {
+    if (!open) {
+      updatePosition();
+    }
+    setOpen((prev) => !prev);
+  };
+
+  // Update position on scroll/resize when open
+  useEffect(() => {
+    if (!open) return;
+    window.addEventListener("scroll", updatePosition, true);
+    window.addEventListener("resize", updatePosition);
+    return () => {
+      window.removeEventListener("scroll", updatePosition, true);
+      window.removeEventListener("resize", updatePosition);
+    };
+  }, [open, updatePosition]);
 
   // Close on outside click
   useEffect(() => {
-    function handleClick(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
+    function handleClickOutside(e: MouseEvent) {
+      const target = e.target as Node;
+      if (
+        triggerRef.current &&
+        !triggerRef.current.contains(target) &&
+        dropdownRef.current &&
+        !dropdownRef.current.contains(target)
+      ) {
         setOpen(false);
       }
     }
-    if (open) document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
+    if (open) document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [open]);
 
   useEffect(() => {
@@ -61,24 +104,47 @@ export function ColorPicker({ value, onChange }: ColorPickerProps) {
   };
 
   return (
-    <div ref={ref} className="relative inline-block">
-      {/* Trigger */}
+    <div className="relative inline-block">
+      {/* Hidden Native Input */}
+      <input
+        ref={nativeColorInputRef}
+        type="color"
+        value={safeValue}
+        onChange={(e) => {
+          const newColor = e.target.value;
+          onChange(newColor);
+          setCustomHex(newColor);
+        }}
+        className="sr-only opacity-0 absolute"
+      />
+
+      {/* Main Trigger Button */}
       <button
+        ref={triggerRef}
         type="button"
-        onClick={() => setOpen(!open)}
-        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all hover:bg-accent/70 active:scale-95 text-foreground border border-border/60 shadow-sm cursor-pointer"
-        title="Change Accent Color"
+        onClick={handleToggle}
+        className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all hover:bg-accent/80 active:scale-95 text-foreground border border-border/80 bg-background/90 shadow-sm cursor-pointer"
+        title="Accent Color Picker"
       >
         <div
-          className="w-4 h-4 rounded-full border border-white/40 shadow-inner shrink-0 transition-transform group-hover:scale-110"
+          className="w-4 h-4 rounded-full border border-white/50 shadow-inner shrink-0 transition-transform hover:scale-110"
           style={{ background: safeValue }}
         />
         <Palette className="w-3.5 h-3.5 text-muted-foreground" />
       </button>
 
-      {/* Dropdown */}
+      {/* Popover Dropdown positioned with FIXED coordinates to escape overflow clipping */}
       {open && (
-        <div className="absolute right-0 top-full mt-2 z-50 bg-popover/95 backdrop-blur-md border border-border/80 rounded-xl shadow-2xl p-3.5 w-[240px] animate-in fade-in-50 zoom-in-95">
+        <div
+          ref={dropdownRef}
+          style={{
+            position: "fixed",
+            top: `${popoverPos.top}px`,
+            left: `${popoverPos.left}px`,
+            zIndex: 99999,
+          }}
+          className="bg-popover text-popover-foreground border border-border rounded-xl shadow-2xl p-3.5 w-[240px] animate-in fade-in-50 zoom-in-95"
+        >
           <div className="flex items-center justify-between mb-2.5">
             <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
               Accent Color
@@ -86,7 +152,7 @@ export function ColorPicker({ value, onChange }: ColorPickerProps) {
             <span className="text-[11px] font-mono text-muted-foreground uppercase">{safeValue}</span>
           </div>
 
-          {/* Preset Grid */}
+          {/* Preset Color Grid */}
           <div className="grid grid-cols-6 gap-1.5 mb-3.5">
             {PRESETS.map((preset) => {
               const isSelected = safeValue.toLowerCase() === preset.hex.toLowerCase();
@@ -112,29 +178,20 @@ export function ColorPicker({ value, onChange }: ColorPickerProps) {
             })}
           </div>
 
-          {/* Custom Color Selector */}
-          <div className="flex items-center gap-2 pt-2 border-t border-border/40">
-            {/* Native HTML Color Input trigger wrapper */}
-            <div
-              className="relative w-8 h-8 rounded-lg border border-border shrink-0 cursor-pointer overflow-hidden shadow-sm flex items-center justify-center group"
+          {/* Custom Color Selector (Native + Text Input) */}
+          <div className="flex items-center gap-2 pt-2.5 border-t border-border/40">
+            {/* Native Color Picker Wheel button */}
+            <button
+              type="button"
+              onClick={() => nativeColorInputRef.current?.click()}
+              className="relative w-8 h-8 rounded-lg border border-border shrink-0 cursor-pointer overflow-hidden shadow-sm flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
               style={{ background: safeValue }}
-              title="Click to open color picker wheel"
+              title="Click to open full color wheel"
             >
-              <input
-                ref={nativeColorInputRef}
-                type="color"
-                value={safeValue}
-                onChange={(e) => {
-                  const newColor = e.target.value;
-                  onChange(newColor);
-                  setCustomHex(newColor);
-                }}
-                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-              />
-              <Pipette className="w-4 h-4 text-white drop-shadow mix-blend-difference group-hover:scale-110 transition-transform" />
-            </div>
+              <Pipette className="w-4 h-4 text-white drop-shadow mix-blend-difference" />
+            </button>
 
-            {/* Text Input */}
+            {/* Hex Text Input */}
             <input
               type="text"
               value={customHex}
